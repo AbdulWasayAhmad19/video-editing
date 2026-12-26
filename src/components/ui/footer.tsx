@@ -28,6 +28,7 @@ const quickLinks = [
   { label: "About", href: "#about" },
   { label: "Client Projects", href: "#projects" },
   { label: "Tools", href: "#skills" },
+  { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -153,8 +154,8 @@ export const Footer = () => {
           <div className="flex flex-col gap-5">
             <span className="text-[10px] font-mono tracking-[0.3em] text-white/50 uppercase">CURRENTLY</span>
             <div className="flex flex-col gap-1">
-              <span className="text-sm text-white/80 font-medium">Editing promo reels</span>
-              <span className="text-[13px] text-white/50">For restaurants, shops &amp; brands</span>
+              <span className="text-sm text-white/80 font-medium">Making video ads and reels</span>
+              <span className="text-[13px] text-white/50">At Cereal Box and Supra Boyz</span>
             </div>
           </div>
 

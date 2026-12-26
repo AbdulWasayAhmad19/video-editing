@@ -3,8 +3,11 @@
 import React from "react";
 import { portfolio } from "@/data/portfolio";
 import { Inview } from "@/components/animation/springs/in-view";
-import { SiDavinciresolve, SiWondersharefilmora, SiInstagram, SiTiktok, SiYoutubeshorts, SiFacebook } from 'react-icons/si';
-import { FaFont, FaBolt, FaExchangeAlt, FaPalette, FaMagic } from 'react-icons/fa';
+import { SiGoogle, SiInstagram, SiTiktok, SiYoutube, SiFacebook } from 'react-icons/si';
+import {
+  FaBolt, FaBookOpen, FaBullhorn, FaCalendarAlt, FaClosedCaptioning, FaFilm, FaFont, FaLightbulb, FaLinkedin,
+  FaMagic, FaMicrophone, FaMobileAlt, FaPalette, FaPenNib, FaPodcast, FaUser, FaVolumeUp,
+} from 'react-icons/fa';
 
 /** Two-letter brand badge for apps whose logos aren't available as icons (CapCut, Adobe apps, Canva…). */
 const Badge = ({ text, bg, fg = "#000" }: { text: string; bg: string; fg?: string }) => (
@@ -19,24 +22,32 @@ const Badge = ({ text, bg, fg = "#000" }: { text: string; bg: string; fg?: strin
 // Tool icon + colour mapping
 export const skillData: Record<string, { icon: React.ReactNode, color: string }> = {
   "CapCut": { icon: <Badge text="CC" bg="#ffffff" />, color: "#ffffff" },
-  "VN Editor": { icon: <Badge text="VN" bg="#3b82f6" fg="#fff" />, color: "#3b82f6" },
-  "InShot": { icon: <Badge text="IS" bg="#fbbf24" />, color: "#fbbf24" },
-  "Alight Motion": { icon: <Badge text="AM" bg="#f43f5e" fg="#fff" />, color: "#f43f5e" },
   "Premiere Pro": { icon: <Badge text="Pr" bg="#9999ff" fg="#00005b" />, color: "#9999ff" },
   "After Effects": { icon: <Badge text="Ae" bg="#9999ff" fg="#00005b" />, color: "#9999ff" },
-  "Photoshop": { icon: <Badge text="Ps" bg="#31a8ff" fg="#001e36" />, color: "#31a8ff" },
-  "Lightroom": { icon: <Badge text="Lr" bg="#31a8ff" fg="#001e36" />, color: "#31a8ff" },
-  "DaVinci Resolve": { icon: <SiDavinciresolve />, color: "#ff9a3c" },
-  "Filmora": { icon: <SiWondersharefilmora />, color: "#22d3ee" },
   "Canva": { icon: <Badge text="Cv" bg="#00c4cc" fg="#fff" />, color: "#00c4cc" },
   "Colour Grading": { icon: <FaPalette />, color: "#f97316" },
-  "Motion Text": { icon: <FaFont />, color: "#a78bfa" },
-  "Speed Ramps": { icon: <FaBolt />, color: "#facc15" },
-  "Transitions": { icon: <FaExchangeAlt />, color: "#34d399" },
-  "Instagram Reels": { icon: <SiInstagram />, color: "#e1306c" },
+  "Google Flow": { icon: <SiGoogle />, color: "#4285f4" },
+  "Higgsfield": { icon: <Badge text="Hf" bg="#d1fe17" />, color: "#d1fe17" },
+  "Short-Form": { icon: <FaMobileAlt />, color: "#f43f5e" },
+  "Long-Form": { icon: <FaFilm />, color: "#60a5fa" },
+  "Video Ads": { icon: <FaBullhorn />, color: "#facc15" },
+  "Podcast Editing": { icon: <FaPodcast />, color: "#a78bfa" },
+  "UGC": { icon: <FaUser />, color: "#34d399" },
+  "Motion Graphics": { icon: <FaMagic />, color: "#a78bfa" },
+  "Animated Captions": { icon: <FaClosedCaptioning />, color: "#22d3ee" },
+  "Sound Design": { icon: <FaVolumeUp />, color: "#34d399" },
+  "Scriptwriting": { icon: <FaPenNib />, color: "#f97316" },
+  "Hook Writing": { icon: <FaBolt />, color: "#facc15" },
+  "Storytelling": { icon: <FaBookOpen />, color: "#60a5fa" },
+  "Ad Concepts": { icon: <FaLightbulb />, color: "#fbbf24" },
+  "Voice-Over": { icon: <FaMicrophone />, color: "#f43f5e" },
+  "Content Planning": { icon: <FaCalendarAlt />, color: "#34d399" },
+  "Copywriting": { icon: <FaFont />, color: "#a78bfa" },
+  "Instagram": { icon: <SiInstagram />, color: "#e1306c" },
   "TikTok": { icon: <SiTiktok />, color: "#ffffff" },
-  "YouTube Shorts": { icon: <SiYoutubeshorts />, color: "#ff0000" },
+  "YouTube": { icon: <SiYoutube />, color: "#ff0000" },
   "Facebook": { icon: <SiFacebook />, color: "#1877f2" },
+  "LinkedIn": { icon: <FaLinkedin />, color: "#0a66c2" },
 };
 export const defaultSkill = { icon: <FaMagic />, color: "#ffffff" };
 
@@ -144,7 +155,7 @@ export const SkillsBento = () => {
               </h2>
             </div>
             <p className="text-muted text-sm max-w-sm md:text-right leading-relaxed">
-              Mobile-first editing apps for fast reels, plus desktop software when a project needs more.
+              Editing software, AI video tools and the skills I bring to every ad, reel and YouTube video.
             </p>
           </div>
         </Inview>

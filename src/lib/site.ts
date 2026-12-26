@@ -8,7 +8,7 @@ import { publicEnv } from "@/env";
 
 export const siteConfig = {
   name: "Abdul Wasay Portfolio",
-  description: "Portfolio of Abdul Wasay Ahmad — video editor in Lahore making promo reels and short-form videos for restaurants, shops and brands.",
+  description: "Portfolio of Abdul Wasay Ahmad — video editor and creative content producer in Lahore making video ads, Reels, podcast edits and YouTube content.",
   /**
    * Public origin, no trailing slash. Drives canonical URLs, OG tags, the
    * sitemap, and JSON-LD. Set `NEXT_PUBLIC_SITE_URL` in production.

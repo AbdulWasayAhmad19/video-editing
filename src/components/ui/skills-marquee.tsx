@@ -34,7 +34,7 @@ export const SkillsMarquee = () => {
                     <span className="text-2xl md:text-3xl drop-shadow-md" style={{ color: (skillData[skill.name] || defaultSkill).color }}>
                       {(skillData[skill.name] || defaultSkill).icon}
                     </span>
-                    <span className={`text-xl md:text-2xl font-black tracking-tighter uppercase ${skill.category === "Mobile Editing" || skill.category === "Motion & Effects" ? "text-accent" : "text-foreground"}`}>
+                    <span className={`text-xl md:text-2xl font-black tracking-tighter uppercase ${skill.category === "Software" || skill.category === "AI Tools" ? "text-accent" : "text-foreground"}`}>
                       {skill.name}
                     </span>
                   </div>
@@ -55,7 +55,7 @@ export const SkillsMarquee = () => {
                     <span className="text-3xl md:text-4xl drop-shadow-lg" style={{ color: (skillData[skill.name] || defaultSkill).color }}>
                       {(skillData[skill.name] || defaultSkill).icon}
                     </span>
-                    <span className={`text-2xl md:text-3xl font-black tracking-tighter uppercase ${skill.category === "Mobile Editing" || skill.category === "Motion & Effects" ? "text-accent" : "text-foreground"}`}>
+                    <span className={`text-2xl md:text-3xl font-black tracking-tighter uppercase ${skill.category === "Software" || skill.category === "AI Tools" ? "text-accent" : "text-foreground"}`}>
                       {skill.name}
                     </span>
                   </div>
@@ -76,7 +76,7 @@ export const SkillsMarquee = () => {
                     <span className="text-2xl md:text-3xl drop-shadow-md" style={{ color: (skillData[skill.name] || defaultSkill).color }}>
                       {(skillData[skill.name] || defaultSkill).icon}
                     </span>
-                    <span className={`text-xl md:text-2xl font-black tracking-tighter uppercase ${skill.category === "Mobile Editing" || skill.category === "Motion & Effects" ? "text-accent" : "text-foreground"}`}>
+                    <span className={`text-xl md:text-2xl font-black tracking-tighter uppercase ${skill.category === "Software" || skill.category === "AI Tools" ? "text-accent" : "text-foreground"}`}>
                       {skill.name}
                     </span>
                   </div>

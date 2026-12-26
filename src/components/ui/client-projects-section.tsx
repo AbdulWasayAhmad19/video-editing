@@ -3,19 +3,18 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import TextEngine from "spring-text-engine";
 import { Inview } from "@/components/animation/springs/in-view";
-import { portfolio, type Reel, type ReelSection } from "@/data/portfolio";
+import type { Reel, ReelSection } from "@/data/portfolio";
 import { FiChevronLeft, FiChevronRight, FiPlay, FiPause, FiVolume2, FiVolumeX } from "react-icons/fi";
 
 /** Fired when any player starts, so every other player on the page pauses. */
 const PLAY_EVENT = "aw:reel-play";
 
 /**
- * Client Projects — split into sections (business promos, AI promotional reels, before & after).
+ * Client Projects — split into sections (see `portfolio.reelSections`).
  * Each section has its own player showing ONE reel at a time. Portrait reels use a 9:16 phone frame,
  * landscape reels (e.g. the Roja AI ad) switch to a 16:9 frame.
  */
-export const ClientProjectsSection = () => {
-  const sections = portfolio.reelSections;
+export const ClientProjectsSection = ({ sections }: { sections: ReelSection[] }) => {
   const totalReels = sections.reduce((n, s) => n + s.reels.length, 0);
 
   const jump = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -43,7 +42,7 @@ export const ClientProjectsSection = () => {
             </TextEngine>
             <Inview mode="once" from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} delayIn={300}>
               <p className="mt-6 max-w-2xl text-base md:text-lg text-muted leading-relaxed">
-                Promo reels for local businesses, AI-made brand ads, and before-and-after edits. Press play to watch
+                Ads, UGC, restaurant reels, speed ramps and before-and-after edits. Press play to watch
                 each one right here, then use the arrows to see the next.
               </p>
             </Inview>
@@ -85,18 +84,29 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [driveReady, setDriveReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const blockRef = useRef<HTMLDivElement>(null);
   const inViewRef = useRef(false);
   const playerId = useId();
 
   const reel: Reel = reels[index];
-  const landscape = reel.orientation === "landscape";
+  // New Drive files have no orientation set, so it is read from their thumbnail.
+  const [wideSlugs, setWideSlugs] = useState<string[]>([]);
+  const isWide = (r: Reel) => r.orientation === "landscape" || wideSlugs.includes(r.slug);
+  const landscape = isWide(reel);
+
+  const noteShape = (r: Reel, img: HTMLImageElement) => {
+    if (r.orientation || !r.driveId || img.naturalWidth <= img.naturalHeight) return;
+    setWideSlugs((slugs) => (slugs.includes(r.slug) ? slugs : [...slugs, r.slug]));
+  };
 
   const goTo = useCallback(
     (i: number) => {
+      if (total < 2) return;
       setIndex((i + total) % total);
       setPlaying(false);
+      setDriveReady(false);
       setProgress(0);
     },
     [total],
@@ -139,13 +149,22 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
   // Pause when another section's player starts.
   useEffect(() => {
     const onOtherPlay = (e: Event) => {
-      if ((e as CustomEvent<string>).detail !== playerId) videoRef.current?.pause();
+      if ((e as CustomEvent<string>).detail === playerId) return;
+      videoRef.current?.pause();
+      // Drive players can't be paused from outside, so close them instead.
+      setPlaying(false);
+      setDriveReady(false);
     };
     window.addEventListener(PLAY_EVENT, onOtherPlay);
     return () => window.removeEventListener(PLAY_EVENT, onOtherPlay);
   }, [playerId]);
 
   const togglePlay = async () => {
+    if (reel.driveId) {
+      window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: playerId }));
+      setPlaying(true);
+      return;
+    }
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
@@ -185,7 +204,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
             <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-[0.95] text-foreground">
               {section.title}
             </h3>
-            <p className="mt-3 max-w-xl text-muted leading-relaxed">{section.description}</p>
+            {section.description && <p className="mt-3 max-w-xl text-muted leading-relaxed">{section.description}</p>}
           </div>
           <span className="text-xs font-mono tracking-widest text-muted uppercase">
             {total} {total === 1 ? "reel" : "reels"}
@@ -194,7 +213,8 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
       </Inview>
 
       {/* Player + details */}
-      <Inview mode="once" from={{ opacity: 0, y: 30 }} to={{ opacity: 1, y: 0 }} delayIn={200}>
+      {/* Moves but never fades: the videos must stay visible even if the animation doesn't run. */}
+      <Inview mode="once" from={{ y: 30 }} to={{ y: 0 }}>
         <div
           className={`grid grid-cols-1 gap-10 lg:gap-8 items-center ${
             landscape
@@ -210,7 +230,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
             <h4 key={reel.slug} className="text-4xl md:text-5xl font-black uppercase tracking-tighter leading-[0.9] text-foreground">
               {reel.title}
             </h4>
-            <p className="text-muted leading-relaxed md:text-lg max-w-md">{reel.description}</p>
+            {reel.description && <p className="text-muted leading-relaxed md:text-lg max-w-md">{reel.description}</p>}
             <div className="flex flex-wrap gap-2">
               {reel.tools.map((t) => (
                 <span key={t} className="px-3 py-1.5 rounded-full border border-border text-[11px] font-mono tracking-widest uppercase text-muted">
@@ -219,9 +239,9 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
               ))}
             </div>
             <div className="flex items-center gap-6 text-xs font-mono tracking-widest uppercase text-white/45">
-              <span>{reel.duration}</span>
-              <span>{landscape ? "16:9 Landscape" : "9:16 Vertical"}</span>
-              <span>{reel.year}</span>
+              {reel.duration && <span>{reel.duration}</span>}
+              <span>{reel.format ?? (landscape ? "16:9 Landscape" : "9:16 Vertical")}</span>
+              {reel.year && <span>{reel.year}</span>}
             </div>
           </div>
 
@@ -236,6 +256,35 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                 landscape ? "max-w-[720px] aspect-video rounded-[22px]" : "max-w-[340px] aspect-[9/16] rounded-[28px]"
               }`}
             >
+              {reel.driveId ? (
+                <>
+                  {/* The poster stays visible until the Drive player has loaded. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={reel.poster}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  {playing && (
+                    <iframe
+                      key={reel.slug}
+                      src={`https://drive.google.com/file/d/${reel.driveId}/preview?autoplay=1`}
+                      title={reel.title}
+                      allow="autoplay; fullscreen"
+                      allowFullScreen
+                      onLoad={() => setDriveReady(true)}
+                      className={`absolute inset-0 w-full h-full ${driveReady ? "" : "opacity-0"}`}
+                    />
+                  )}
+                  {playing && !driveReady && (
+                    <span role="status" className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+                      <span className="px-4 py-2 rounded-full bg-black/70 text-white text-xs font-bold tracking-wide">Loading video…</span>
+                    </span>
+                  )}
+                </>
+              ) : (
               <video
                 ref={videoRef}
                 key={reel.slug}
@@ -257,6 +306,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                 onClick={togglePlay}
                 className="absolute inset-0 w-full h-full object-cover cursor-pointer bg-black"
               />
+              )}
 
               {!playing && (
                 <button
@@ -270,15 +320,19 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                 </button>
               )}
 
+              {!(reel.driveId && playing) && (
+              <>
               <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
-                <span className="px-2.5 py-1 rounded-md bg-black/60 text-white text-[11px] font-bold">{reel.duration}</span>
-                <span className="px-2.5 py-1 rounded-md bg-black/60 text-white/80 text-[10px] font-mono tracking-widest uppercase">{counter}</span>
+                {reel.duration && <span className="px-2.5 py-1 rounded-md bg-black/60 text-white text-[11px] font-bold">{reel.duration}</span>}
+                <span className="px-2.5 py-1 rounded-md bg-black/60 text-white/80 text-[10px] font-mono tracking-widest uppercase ml-auto">{counter}</span>
               </div>
 
               <div className="absolute bottom-0 inset-x-0 z-20 p-4 flex flex-col gap-3 bg-gradient-to-t from-black/85 to-transparent">
-                <div className="h-1 w-full rounded-full bg-white/20 overflow-hidden">
-                  <div className="h-full bg-accent transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
-                </div>
+                {!reel.driveId && (
+                  <div className="h-1 w-full rounded-full bg-white/20 overflow-hidden">
+                    <div className="h-full bg-accent transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
+                  </div>
+                )}
                 <div className="flex items-center justify-between">
                   <span className="text-white font-black uppercase tracking-tight text-sm truncate max-w-[60%]">{reel.title}</span>
                   <div className="flex items-center gap-2">
@@ -289,6 +343,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                     >
                       {playing ? <FiPause className="w-4 h-4" /> : <FiPlay className="w-4 h-4 ml-0.5" />}
                     </button>
+                    {!reel.driveId && (
                     <button
                       onClick={toggleMute}
                       aria-label={muted ? "Unmute" : "Mute"}
@@ -296,9 +351,12 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                     >
                       {muted ? <FiVolumeX className="w-4 h-4" /> : <FiVolume2 className="w-4 h-4" />}
                     </button>
+                    )}
                   </div>
                 </div>
               </div>
+              </>
+              )}
             </div>
 
             <button onClick={next} aria-label={`Next reel in ${section.title}`} className={arrowCls} disabled={total < 2}>
@@ -307,28 +365,39 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
           </div>
 
           {/* Right: thumbnails */}
-          <div className="order-3 flex flex-row flex-wrap lg:flex-col gap-3 justify-center lg:justify-start lg:pl-6">
+          <div className="order-3 min-w-0 flex flex-row flex-wrap lg:flex-col gap-3 justify-center lg:justify-start lg:pl-6">
             <span className="hidden lg:block text-[10px] font-mono tracking-[0.3em] uppercase text-white/45 mb-1">Up next</span>
             {reels.map((r, i) => {
               const on = i === index;
-              const wide = r.orientation === "landscape";
+              const wide = isWide(r);
               return (
                 <button
                   key={r.slug}
                   onClick={() => goTo(i)}
                   aria-label={`Show ${r.title}`}
                   aria-current={on}
-                  className={`group relative flex items-center gap-3 rounded-2xl border p-2 lg:pr-4 text-left transition-all duration-300 ${
+                  className={`group relative flex items-center gap-3 rounded-2xl border p-2 lg:pr-4 lg:max-w-full text-left transition-all duration-300 ${
                     on ? "border-accent bg-accent/[0.08]" : "border-border bg-white/[0.02] hover:border-white/30"
                   }`}
                 >
                   <span className={`relative shrink-0 rounded-lg overflow-hidden bg-black ${wide ? "w-[70px] h-10" : "w-10 h-[70px]"}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={r.poster} alt="" className="w-full h-full object-cover" />
+                    <img
+                      src={r.poster}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      ref={(img) => {
+                        // Covers images that finished loading before React attached onLoad.
+                        if (img?.complete) noteShape(r, img);
+                      }}
+                      onLoad={(e) => noteShape(r, e.currentTarget)}
+                      className="w-full h-full object-cover"
+                    />
                   </span>
                   <span className="hidden lg:flex flex-col min-w-0">
                     <span className={`text-xs font-bold tracking-wide truncate ${on ? "text-foreground" : "text-white/70"}`}>{r.title}</span>
-                    <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">{r.duration}</span>
+                    <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest truncate">{r.duration ?? r.category}</span>
                   </span>
                 </button>
               );

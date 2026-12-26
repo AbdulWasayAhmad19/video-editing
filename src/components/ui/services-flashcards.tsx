@@ -45,22 +45,22 @@ export const ServicesFlashcards = () => {
               <Inview mode="once" from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} delayIn={200}>
                 <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm flex flex-col gap-4">
                   <p className="text-xs text-white/70 leading-relaxed font-medium">
-                    &ldquo;I take client ideas from concept to a live URL &mdash; responsive frontends, robust backend APIs, optimized databases, and thorough testing, all under one roof.&rdquo;
+                    &ldquo;I take a video from idea to final cut: concept, script, voice-over, edit and sound, ready to post on every platform.&rdquo;
                   </p>
                   
                   {/* Process Highlights */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-2.5 pt-3 border-t border-white/[0.06]">
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[9px] font-mono text-accent font-bold uppercase tracking-wider">01 / FAST</span>
-                      <span className="text-[11px] font-bold text-white/90">Rapid Turnaround</span>
+                      <span className="text-[9px] font-mono text-accent font-bold uppercase tracking-wider">01 / WRITE</span>
+                      <span className="text-[11px] font-bold text-white/90">Script &amp; Hook</span>
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[9px] font-mono text-accent font-bold uppercase tracking-wider">02 / SCALABLE</span>
-                      <span className="text-[11px] font-bold text-white/90">Production Code</span>
+                      <span className="text-[9px] font-mono text-accent font-bold uppercase tracking-wider">02 / EDIT</span>
+                      <span className="text-[11px] font-bold text-white/90">Cut &amp; Captions</span>
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[9px] font-mono text-accent font-bold uppercase tracking-wider">03 / UNIFIED</span>
-                      <span className="text-[11px] font-bold text-white/90">Code + Data</span>
+                      <span className="text-[9px] font-mono text-accent font-bold uppercase tracking-wider">03 / DELIVER</span>
+                      <span className="text-[11px] font-bold text-white/90">Platform-Ready</span>
                     </div>
                   </div>
                 </div>

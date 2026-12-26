@@ -1,3 +1,17 @@
+# December 2026: matched to the CV
+
+- **Experience** section added (`experience-section.tsx`), with all six roles, education, languages and a Download CV button.
+  The text is in `portfolio.experience`; the file is `public/Abdul_Wasay_Ahmad_CV.pdf`. Replace both when the CV changes.
+- **Tools** now list only what is on the CV, including Google Flow and Higgsfield.
+- **Client Projects** reads its reels from the public Drive folder set in `portfolio.drive`, at most every 5 minutes
+  (`src/lib/drive.ts`). New files, new folders, renames and deletions appear without a redeploy.
+  A reel keeps its written title and text in `portfolio.ts` until its file is renamed in Drive.
+- Reels whose cover was almost black now use a brighter frame (`public/reels/covers/`). The video players no longer
+  depend on the scroll fade-in to become visible.
+- About text, services quote, footer and SEO description rewritten. WhatsApp button turned on.
+
+---
+
 # Video-editor portfolio — what changed
 
 ## Sections (in order)

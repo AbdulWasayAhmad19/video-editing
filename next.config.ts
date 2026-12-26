@@ -18,13 +18,13 @@ const nextConfig: NextConfig = {
         : false,
   },
 
-  // Long-lived caching for static assets (hero portrait, project screenshots, CV) so repeat
+  // Long-lived caching for static assets (hero portrait, project screenshots) so repeat
   // visits and in-page transitions never refetch them.
   async headers() {
     const year = "public, max-age=31536000, immutable";
     return [
       { source: "/assets/:path*", headers: [{ key: "Cache-Control", value: year }] },
-      { source: "/:file(.*\\.(?:pdf|png|jpg|jpeg|webp|avif|svg|ico|woff2))", headers: [{ key: "Cache-Control", value: year }] },
+      { source: "/:file(.*\\.(?:png|jpg|jpeg|webp|avif|svg|ico|woff2))", headers: [{ key: "Cache-Control", value: year }] },
     ];
   },
 
