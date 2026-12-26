@@ -8,6 +8,8 @@
   A reel keeps its written title and text in `portfolio.ts` until its file is renamed in Drive.
 - Reels whose cover was almost black now use a brighter frame (`public/reels/covers/`). The video players no longer
   depend on the scroll fade-in to become visible.
+- Section order: talking head, documentaries, food speed ramps, ads, then the rest. To change it, move the blocks in
+  `portfolio.reelSections`. New Drive folders are added at the end.
 - About text, services quote, footer and SEO description rewritten. WhatsApp button turned on.
 
 ---

@@ -42,8 +42,8 @@ export const ClientProjectsSection = ({ sections }: { sections: ReelSection[] })
             </TextEngine>
             <Inview mode="once" from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} delayIn={300}>
               <p className="mt-6 max-w-2xl text-base md:text-lg text-muted leading-relaxed">
-                Ads, UGC, restaurant reels, speed ramps and before-and-after edits. Press play to watch
-                each one right here, then use the arrows to see the next.
+                Talking heads, documentaries, speed ramps, ads, animation and restaurant reels. Press play to
+                watch each one right here, then use the arrows to see the next.
               </p>
             </Inview>
           </div>
