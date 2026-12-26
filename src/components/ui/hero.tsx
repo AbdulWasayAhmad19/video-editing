@@ -6,7 +6,7 @@ import { portfolio } from "@/data/portfolio";
 import { WordReveal } from "@/components/animation/word-reveal";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { FiMenu, FiX, FiArrowUpRight } from "react-icons/fi";
-import { FaInstagram, FaFacebookF, FaEnvelope } from "react-icons/fa";
+import { FaInstagram, FaEnvelope } from "react-icons/fa";
 
 const navLinks = [
   { label: "About", href: "#about" },
@@ -18,7 +18,6 @@ const navLinks = [
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
   Instagram: <FaInstagram />,
-  Facebook: <FaFacebookF />,
 };
 
 /* Utility: staggered fade-up for non-text UI, CSS-only. */
@@ -78,7 +77,7 @@ export const Hero = () => {
           className="hidden 2xl:block absolute left-1/2 -translate-x-1/2 text-[11px] font-mono tracking-[0.18em] text-white/45 hover:text-accent transition-colors"
           style={fadeUp(450)}
         >
-          instagram.com/abdulwasay19
+          instagram.com/wasayvisuals12
         </a>
 
         <nav className="hidden lg:flex items-center gap-1 text-[11px] font-bold tracking-[0.22em] uppercase" style={fadeUp(450)}>

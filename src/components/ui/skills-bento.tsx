@@ -25,7 +25,7 @@ export const skillData: Record<string, { icon: React.ReactNode, color: string }>
   "Premiere Pro": { icon: <Badge text="Pr" bg="#9999ff" fg="#00005b" />, color: "#9999ff" },
   "After Effects": { icon: <Badge text="Ae" bg="#9999ff" fg="#00005b" />, color: "#9999ff" },
   "Canva": { icon: <Badge text="Cv" bg="#00c4cc" fg="#fff" />, color: "#00c4cc" },
-  "Colour Grading": { icon: <FaPalette />, color: "#f97316" },
+  "Color Grading": { icon: <FaPalette />, color: "#f97316" },
   "Google Flow": { icon: <SiGoogle />, color: "#4285f4" },
   "Higgsfield": { icon: <Badge text="Hf" bg="#d1fe17" />, color: "#d1fe17" },
   "Short-Form": { icon: <FaMobileAlt />, color: "#f43f5e" },

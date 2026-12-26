@@ -4,17 +4,15 @@ import React from "react";
 import TextEngine from "spring-text-engine";
 import { portfolio } from "@/data/portfolio";
 import { Inview } from "@/components/animation/springs/in-view";
-import { FaEnvelope, FaInstagram, FaFacebookF, FaArrowRight, FaWhatsapp } from "react-icons/fa";
+import { FaEnvelope, FaInstagram, FaArrowRight, FaWhatsapp } from "react-icons/fa";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 
 const ICONS: Record<string, React.ReactNode> = {
   Instagram: <FaInstagram />,
-  Facebook: <FaFacebookF />,
 };
 
 const HANDLES: Record<string, string> = {
-  Instagram: "@abdulwasay19",
-  Facebook: "Trending Memes",
+  Instagram: "@wasayvisuals12",
 };
 
 const socials = portfolio.header.links.map((l) => ({
@@ -92,7 +90,7 @@ export const Footer = () => {
           from={{ opacity: 0, y: 24 }}
           to={{ opacity: 1, y: 0 }}
           delayIn={550}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-16"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-16"
         >
           {socials.map((s) => (
             <a
@@ -174,7 +172,7 @@ export const Footer = () => {
         {/* Copyright */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] font-mono tracking-[0.15em] text-white/40 uppercase pt-6 border-t border-white/[0.06]">
           <span>&copy; {new Date().getFullYear()} {portfolio.header.name} — Video Editor</span>
-          <span className="flex items-center gap-4">SHOT &amp; EDITED IN LAHORE <ThemeToggle /></span>
+          <span className="flex items-center gap-4">WORKING REMOTELY WORLDWIDE <ThemeToggle /></span>
         </div>
       </div>
     </footer>

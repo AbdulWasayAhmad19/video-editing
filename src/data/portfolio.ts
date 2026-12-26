@@ -47,21 +47,19 @@ export type Job = {
 export const portfolio = {
   header: {
     name: "Abdul Wasay Ahmad",
-    title: "Video Editor | Video Ad Creative Producer | Short-Form Content Creator",
+    title: "Short-Form Video Editor | UGC & Social Media Ads | Podcast Clips",
     location: "Lahore, Pakistan",
-    email: "wasay12005@gmail.com",
+    email: "wasayvisuals12@gmail.com",
     /** WhatsApp number, digits only. Leave empty to hide the button. */
     whatsapp: "923091407087",
     /** Served from `public/`. */
     cv: "/Abdul_Wasay_Ahmad_CV.pdf",
     links: [
-      { name: "Instagram", url: "https://www.instagram.com/abdulwasay19" },
-      // TODO: paste the exact URL of your "Trending Memes" Facebook page here.
-      { name: "Facebook", url: "https://www.facebook.com/" },
+      { name: "Instagram", url: "https://www.instagram.com/wasayvisuals12/" },
     ],
   },
   about:
-    "I'm Abdul Wasay, a video editor and creative content producer from Lahore. I make video ads, Reels, podcast edits and YouTube content from script to final cut: writing the scripts and hooks, producing the voice-overs, and editing in CapCut and Adobe Premiere Pro. I've worked with agencies, brands, local businesses and a YouTube channel. I edit fast and deliver projects on time.",
+    "I'm Abdul Wasay, a video editor and creative content producer working remotely with brands, agencies and creators worldwide. I make video ads, Reels, podcast edits and YouTube content from script to final cut: writing the scripts and hooks, producing the voice-overs, and editing in CapCut and Adobe Premiere Pro. I've worked with agencies and brands, and I manage and edit Supra Boyz, a YouTube channel with 88K subscribers. I edit 2–3 short-form videos a day alongside podcast episodes, deliver on time, and I'm open to new clients, so I can work for you too.",
 
   /** Mirrors the CV. Update both together. */
   experience: [
@@ -82,7 +80,7 @@ export const portfolio = {
       points: [
         "Edited long-form podcast episodes and cut them into short-form clips for Reels, TikTok and YouTube Shorts.",
         "Produced product ad Reels from scratch: wrote the script, created the visuals and edited the final ad.",
-        "Added captions, music and colour grading in CapCut and Adobe Premiere Pro.",
+        "Added captions, music and color grading in CapCut and Adobe Premiere Pro.",
       ],
     },
     {
@@ -96,13 +94,13 @@ export const portfolio = {
     },
     {
       company: "Supra Boyz",
-      role: "YouTube Channel Handler & Video Editor",
+      role: "YouTube Channel Manager & Video Editor",
       period: "September 2024 – Present",
       link: { label: "Watch the channel", url: "https://www.youtube.com/@supraboyz" },
       points: [
-        "Manage the channel workflow from idea research and content planning to editing and publishing.",
+        "Manage a channel with 88K subscribers and 12.5M+ total views, from idea research to editing and publishing.",
         "Write scripts, hooks and storylines for long-form videos and YouTube Shorts.",
-        "Edit long-form videos and create Shorts from them with dynamic pacing, captions, motion graphics and sound design, generating millions of views.",
+        "Edit long-form videos and create Shorts from them with dynamic pacing, captions, motion graphics and sound design.",
       ],
     },
     {
@@ -122,7 +120,7 @@ export const portfolio = {
       ],
     },
   ] as Job[],
-  education: "Bachelor's Degree, COMSATS University Islamabad, Lahore Campus",
+  education: "Bachelor's Degree in Computer Science, COMSATS University Islamabad, Lahore Campus, 2026",
   languages: ["English", "Urdu", "Punjabi"],
 
   principles: [
@@ -137,9 +135,9 @@ export const portfolio = {
         "Cuts, zooms and transitions land on the beat. Trending audio, speed ramps and motion text keep the energy high from the first frame to the last.",
     },
     {
-      title: "Colour that sells",
+      title: "Color that sells",
       description:
-        "Clean colour grading and sharp text overlays make food look tasty, products look premium and shops look busy.",
+        "Clean color grading and sharp text overlays make food look tasty, products look premium and shops look busy.",
     },
     {
       title: "Fast edits, on-time delivery",
@@ -414,7 +412,7 @@ export const portfolio = {
           video: "/reels/ai-roja-perfume.mp4",
           poster: "/reels/ai-roja-perfume.jpg",
           duration: "0:10",
-          tools: ["AI Video", "Colour Grade", "Sound Design"],
+          tools: ["AI Video", "Color Grade", "Sound Design"],
           year: "2026",
           orientation: "landscape",
         },
@@ -428,7 +426,7 @@ export const portfolio = {
           video: "/reels/ai-elva-watches.mp4",
           poster: "/reels/ai-elva-watches.jpg",
           duration: "0:10",
-          tools: ["AI Video", "Colour Grade", "Product Reveal"],
+          tools: ["AI Video", "Color Grade", "Product Reveal"],
           year: "2026",
         },
       ],
@@ -555,7 +553,7 @@ export const portfolio = {
       id: "promo-reels",
       title: "Business promo reels",
       description:
-        "Shot on location and edited for local businesses in Lahore — restaurants, real estate, electronics and retail.",
+        "Shot on location and edited for restaurants, real estate, electronics and retail businesses.",
       reels: [
         {
           slug: "raw-district-by-imtiaz",
@@ -567,7 +565,7 @@ export const portfolio = {
           video: "/reels/raw-district-by-imtiaz.mp4",
           poster: "/reels/raw-district-by-imtiaz.jpg",
           duration: "0:48",
-          tools: ["CapCut", "Animated Captions", "Colour Grade"],
+          tools: ["CapCut", "Animated Captions", "Color Grade"],
           year: "2026",
         },
         {
@@ -580,7 +578,7 @@ export const portfolio = {
           video: "/reels/murshid-fast-food.mp4",
           poster: "/reels/murshid-fast-food.jpg",
           duration: "0:20",
-          tools: ["CapCut", "Colour Grade", "Beat Sync"],
+          tools: ["CapCut", "Color Grade", "Beat Sync"],
           year: "2026",
         },
         {
@@ -606,7 +604,7 @@ export const portfolio = {
           video: "/reels/abdullah-electronics.mp4",
           poster: "/reels/abdullah-electronics.jpg",
           duration: "0:33",
-          tools: ["Premiere Pro", "Motion Text", "Colour Grade"],
+          tools: ["Premiere Pro", "Motion Text", "Color Grade"],
           year: "2026",
         },
         {
@@ -615,11 +613,11 @@ export const portfolio = {
           client: "Zamzam Departmental Store",
           category: "Retail & Stores",
           description:
-            "Street-to-shelf reveal with zoom transitions and bright colour grading so the store looks welcoming and well-stocked.",
+            "Street-to-shelf reveal with zoom transitions and bright color grading so the store looks welcoming and well-stocked.",
           video: "/reels/zamzam-store.mp4",
           poster: "/reels/zamzam-store.jpg",
           duration: "0:11",
-          tools: ["CapCut", "Zoom Transitions", "Colour Grade"],
+          tools: ["CapCut", "Zoom Transitions", "Color Grade"],
           year: "2026",
         },
       ],
@@ -781,7 +779,7 @@ export const portfolio = {
       driveFolders: ["1df47yW1Wg4yUb49G6fVuKZemway1sfNd"],
       title: "Car speed ramps",
       description:
-        "Car edits with speed ramps and a strong colour mood.",
+        "Car edits with speed ramps and a strong color mood.",
       reels: [
         driveReel({
           slug: "porsche-speed-ramp",
@@ -819,7 +817,7 @@ export const portfolio = {
       id: "before-after",
       title: "Before & after edits",
       description:
-        "Raw footage on one side, the finished edit on the other — captions, colour, zooms and motion text added.",
+        "Raw footage on one side, the finished edit on the other — captions, color, zooms and motion text added.",
       reels: [
         {
           slug: "before-after-1",
@@ -831,7 +829,7 @@ export const portfolio = {
           video: "/reels/before-after-1.mp4",
           poster: "/reels/before-after-1.jpg",
           duration: "0:22",
-          tools: ["CapCut", "Captions", "Colour Grade"],
+          tools: ["CapCut", "Captions", "Color Grade"],
           year: "2026",
         },
         {
@@ -853,11 +851,11 @@ export const portfolio = {
           client: "Client edit",
           category: "Before & After",
           description:
-            "Office and product footage lifted with colour correction, reframing and on-brand text overlays.",
+            "Office and product footage lifted with color correction, reframing and on-brand text overlays.",
           video: "/reels/before-after-3.mp4",
           poster: "/reels/before-after-3.jpg",
           duration: "0:27",
-          tools: ["CapCut", "Colour Grade", "Reframing"],
+          tools: ["CapCut", "Color Grade", "Reframing"],
           year: "2026",
         },
       ],
@@ -869,9 +867,9 @@ export const portfolio = {
       id: "reels",
       title: "Promo Reels",
       description:
-        "15–60 second vertical reels for Instagram, TikTok and Facebook that show off your shop, your food or your products — shot on location if you're in Lahore.",
+        "15–60 second vertical reels for Instagram, TikTok and Facebook that show off your shop, your food or your products — edited remotely from the footage you send.",
       highlights: [
-        { title: "Shot & Edited", desc: "Storefront, interior and product footage captured on site" },
+        { title: "Edited Remotely", desc: "Send your storefront, interior or product clips from anywhere" },
         { title: "Made for Vertical", desc: "9:16 framing, safe zones and captions for mobile" },
         { title: "Trending Audio", desc: "Cut to the sounds people are already watching" },
       ],
@@ -881,11 +879,11 @@ export const portfolio = {
       id: "editing",
       title: "Short-Form Editing",
       description:
-        "Send me your raw clips — I cut, colour, caption and sync them to audio, and hand back a ready-to-post reel within 48 hours.",
+        "Send me your raw clips — I cut, color, caption and sync them to audio, and hand back a ready-to-post reel within 48 hours.",
       highlights: [
         { title: "On-Time Delivery", desc: "Fast editing, with updates until the final file is in your hands" },
         { title: "Auto Captions", desc: "Clean, on-brand subtitles that keep silent viewers watching" },
-        { title: "Colour Grading", desc: "Food that looks fresh, products that look premium" },
+        { title: "Color Grading", desc: "Food that looks fresh, products that look premium" },
       ],
       tags: ["CapCut", "Premiere Pro", "Captions", "Podcast Clips", "48h Turnaround"],
     },
@@ -897,7 +895,7 @@ export const portfolio = {
       highlights: [
         { title: "Logo Animations", desc: "Short intros and outros with your logo" },
         { title: "Price & Offer Cards", desc: "Animated callouts for deals and menus" },
-        { title: "Consistent Look", desc: "Fonts, colours and layouts reused across reels" },
+        { title: "Consistent Look", desc: "Fonts, colors and layouts reused across reels" },
       ],
       tags: ["After Effects", "Canva", "Motion Graphics", "Typography"],
     },
@@ -909,7 +907,7 @@ export const portfolio = {
     { category: "AI Tools", items: ["Google Flow", "Higgsfield"] },
     {
       category: "Video Editing",
-      items: ["Short-Form", "Long-Form", "Video Ads", "Podcast Editing", "UGC", "Motion Graphics", "Animated Captions", "Colour Grading", "Sound Design"],
+      items: ["Short-Form", "Long-Form", "Video Ads", "Podcast Editing", "UGC", "Motion Graphics", "Animated Captions", "Color Grading", "Sound Design"],
     },
     {
       category: "Creative",

@@ -32,5 +32,5 @@ Open http://localhost:3000.
 
 - GitHub: https://github.com/AbdulWasayAhmad19
 - LinkedIn: https://www.linkedin.com/in/abdul-wasay-ahmad-a25526361/
-- Instagram: https://www.instagram.com/abdulwasay19
-- Email: wasay12005@gmail.com
+- Instagram: https://www.instagram.com/wasayvisuals12/
+- Email: wasayvisuals12@gmail.com
