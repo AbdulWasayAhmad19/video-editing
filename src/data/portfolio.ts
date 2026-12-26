@@ -61,7 +61,7 @@ export const portfolio = {
     ],
   },
   about:
-    "I'm Abdul Wasay, a video editor and creative content producer from Lahore. I make video ads, Reels, podcast edits and YouTube content from script to final cut: writing the scripts and hooks, producing the voice-overs, and editing in CapCut and Adobe Premiere Pro. I've worked with agencies, brands, local businesses and a YouTube channel.",
+    "I'm Abdul Wasay, a video editor and creative content producer from Lahore. I make video ads, Reels, podcast edits and YouTube content from script to final cut: writing the scripts and hooks, producing the voice-overs, and editing in CapCut and Adobe Premiere Pro. I've worked with agencies, brands, local businesses and a YouTube channel. I edit fast and deliver projects on time.",
 
   /** Mirrors the CV. Update both together. */
   experience: [
@@ -140,6 +140,11 @@ export const portfolio = {
       title: "Colour that sells",
       description:
         "Clean colour grading and sharp text overlays make food look tasty, products look premium and shops look busy.",
+    },
+    {
+      title: "Fast edits, on-time delivery",
+      description:
+        "I work at a fast editing pace and keep you updated from the first cut to the final file, so every project reaches you on time.",
     },
   ],
 
@@ -878,7 +883,7 @@ export const portfolio = {
       description:
         "Send me your raw clips — I cut, colour, caption and sync them to audio, and hand back a ready-to-post reel within 48 hours.",
       highlights: [
-        { title: "Beat-Synced Cuts", desc: "Every transition lands on the music" },
+        { title: "On-Time Delivery", desc: "Fast editing, with updates until the final file is in your hands" },
         { title: "Auto Captions", desc: "Clean, on-brand subtitles that keep silent viewers watching" },
         { title: "Colour Grading", desc: "Food that looks fresh, products that look premium" },
       ],

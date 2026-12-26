@@ -45,7 +45,7 @@ export const ServicesFlashcards = () => {
               <Inview mode="once" from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} delayIn={200}>
                 <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm flex flex-col gap-4">
                   <p className="text-xs text-white/70 leading-relaxed font-medium">
-                    &ldquo;I take a video from idea to final cut: concept, script, voice-over, edit and sound, ready to post on every platform.&rdquo;
+                    &ldquo;I take a video from idea to final cut: concept, script, voice-over, edit and sound, delivered on time and ready to post.&rdquo;
                   </p>
                   
                   {/* Process Highlights */}
@@ -60,7 +60,7 @@ export const ServicesFlashcards = () => {
                     </div>
                     <div className="flex flex-col gap-0.5">
                       <span className="text-[9px] font-mono text-accent font-bold uppercase tracking-wider">03 / DELIVER</span>
-                      <span className="text-[11px] font-bold text-white/90">Platform-Ready</span>
+                      <span className="text-[11px] font-bold text-white/90">Fast &amp; On Time</span>
                     </div>
                   </div>
                 </div>
