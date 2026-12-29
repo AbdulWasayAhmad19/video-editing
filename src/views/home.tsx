@@ -6,7 +6,8 @@ import { SkillsMarquee } from "@/components/ui/skills-marquee";
 import { SkillsBento } from "@/components/ui/skills-bento";
 import { ServicesFlashcards } from "@/components/ui/services-flashcards";
 import { ExperienceSection } from "@/components/ui/experience-section";
-import { portfolio } from "@/data/portfolio";
+import { clipKeys, clipVersion } from "@/data/clips";
+import { portfolio, type ReelSection } from "@/data/portfolio";
 import { getDriveSections } from "@/lib/drive";
 import { Footer } from "@/components/ui/footer";
 
@@ -24,8 +25,18 @@ const loadSections = async () => {
   }
 };
 
+/** Adds the light clip that plays on scroll to every reel that has one. */
+const withClips = (sections: ReelSection[]): ReelSection[] =>
+  sections.map((s) => ({
+    ...s,
+    reels: s.reels.map((r) => {
+      const key = r.driveId ?? r.slug;
+      return clipKeys.has(key) ? { ...r, clip: `/clips/${key}.mp4?v=${clipVersion}` } : r;
+    }),
+  }));
+
 export const HomeView = async () => {
-  const sections = await loadSections();
+  const sections = withClips(await loadSections());
   return (
     <main className="min-h-lvh flex flex-col items-center bg-background text-foreground overflow-hidden">
       <Hero />

@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     const year = "public, max-age=31536000, immutable";
     return [
       { source: "/assets/:path*", headers: [{ key: "Cache-Control", value: year }] },
+      { source: "/clips/:path*", headers: [{ key: "Cache-Control", value: year }] },
       { source: "/:file(.*\\.(?:png|jpg|jpeg|webp|avif|svg|ico|woff2))", headers: [{ key: "Cache-Control", value: year }] },
     ];
   },

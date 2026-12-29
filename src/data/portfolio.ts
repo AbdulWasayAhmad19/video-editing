@@ -11,6 +11,8 @@ export type Reel = {
   /** File name in Drive when this text was written. Renaming the file replaces the text with the new name. */
   driveName?: string;
   poster: string;
+  /** Short silent clip that plays on scroll. Filled in from `src/data/clips.ts`. */
+  clip?: string;
   duration?: string;
   tools: string[];
   year?: string;

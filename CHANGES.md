@@ -10,6 +10,8 @@
   depend on the scroll fade-in to become visible.
 - Drive reels play in the site's own player through `/api/reel/[id]`, which works in Safari. Files over 100 MB, or in a
   format the browser can't play, fall back to Google's player.
+- Every reel has a light silent clip in `public/clips` that plays by itself on scroll; pressing play starts the full video
+  with sound. Clips are listed in `src/data/clips.ts`. A new Drive video without a clip previews from the full file.
 - Section order: talking head, documentaries, food speed ramps, ads, then the rest. To change it, move the blocks in
   `portfolio.reelSections`. New Drive folders are added at the end.
 - About text, services quote, footer and SEO description rewritten. WhatsApp button turned on.

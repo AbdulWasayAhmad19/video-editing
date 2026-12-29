@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import TextEngine from "spring-text-engine";
 import { Inview } from "@/components/animation/springs/in-view";
 import type { Reel, ReelSection } from "@/data/portfolio";
@@ -77,6 +78,28 @@ export const ClientProjectsSection = ({ sections }: { sections: ReelSection[] })
   );
 };
 
+/** The short silent clip shown on scroll. A video added to Drive since the clips were made plays itself instead. */
+const previewSrc = (r: Reel) => r.clip ?? r.video ?? `/api/reel/${r.driveId}`;
+const coverSrc = (r: Reel) => r.clip?.replace(".mp4", ".jpg") ?? r.poster;
+
+/** People who asked their device for less motion or less data get a still cover until they press play. */
+const allowsPreviews = () => {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return !connection?.saveData && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+
+/** How long a reel stays on screen before its full video starts loading, so its clip always loads first. */
+const FULL_VIDEO_DELAY = 800;
+
+/** A removed <video> keeps its download open until it is garbage collected, which holds up the next ones. */
+const release = (el: HTMLVideoElement) => {
+  setTimeout(() => {
+    if (el.isConnected) return;
+    el.removeAttribute("src");
+    el.load();
+  });
+};
+
 const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
   const reels = section.reels;
   const total = reels.length;
@@ -84,13 +107,19 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
-  // True once the current reel has shown its first frame. Until then its cover stays on top.
+  // True once the full video has shown its first frame. Until then the silent clip stays on top.
   const [started, setStarted] = useState(false);
   // True once this block is close to the screen, so its video is ready before it is reached.
   const [near, setNear] = useState(false);
   // Drive reels the browser couldn't play itself. These use Google's player instead.
   const [failedSlugs, setFailedSlugs] = useState<string[]>([]);
+  // True while the player is on screen, which is when the silent clip plays.
+  const [onScreen, setOnScreen] = useState(false);
+  // True once the full video may load: a moment after its clip, or as soon as play is pressed.
+  const [loadFull, setLoadFull] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const clipsRef = useRef(new Map<string, HTMLVideoElement>());
+  const frameRef = useRef<HTMLDivElement>(null);
   const blockRef = useRef<HTMLDivElement>(null);
   const inViewRef = useRef(false);
   const playerId = useId();
@@ -117,6 +146,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
       setIndex((i + total) % total);
       setPlaying(false);
       setStarted(false);
+      setLoadFull(false);
       setProgress(0);
     },
     [total],
@@ -124,14 +154,44 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
   const prev = useCallback(() => goTo(index - 1), [goTo, index]);
   const next = useCallback(() => goTo(index + 1), [goTo, index]);
 
-  // Reset the <video> whenever the active reel changes.
+  // Play the current clip while it is on screen and the full video hasn't taken over.
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.pause();
-    v.currentTime = 0;
-    v.load();
-  }, [index]);
+    const play = onScreen && !started && allowsPreviews();
+    clipsRef.current.forEach((clip, slug) => {
+      if (play && slug === reel.slug) {
+        // Phones only allow this without a tap when the video is silent.
+        clip.muted = true;
+        clip.play().catch(() => {});
+      } else {
+        clip.pause();
+      }
+    });
+  }, [onScreen, started, reel.slug]);
+
+  // Get the full video ready while its clip plays, and drop it if the visitor scrolls on without playing it.
+  useEffect(() => {
+    if (started || playing) return;
+    const timer = setTimeout(() => setLoadFull(onScreen), onScreen ? FULL_VIDEO_DELAY : 0);
+    return () => clearTimeout(timer);
+  }, [onScreen, started, playing, reel.slug]);
+
+  // Start clips as the player scrolls in, and stop everything once it has scrolled away.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setOnScreen(entry.isIntersecting);
+        if (entry.isIntersecting || document.fullscreenElement) return;
+        setPlaying(false);
+        if (videoRef.current) videoRef.current.pause();
+        else setStarted(false);
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Track whether this block is the one on screen, so arrow keys only move this player.
   useEffect(() => {
@@ -147,7 +207,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
         setNear(true);
         nearIo.disconnect();
       },
-      { rootMargin: "100% 0px" },
+      { rootMargin: "200% 0px" },
     );
     nearIo.observe(el);
     return () => {
@@ -187,6 +247,8 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
       setPlaying(true);
       return;
     }
+    // Added right away, because Safari only allows sound when play() runs during the tap itself.
+    flushSync(() => setLoadFull(true));
     const v = videoRef.current;
     if (!v) return;
     if (!v.paused) {
@@ -207,12 +269,10 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
     }
   };
 
-  const toggleMute = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setMuted(v.muted);
-  };
+  const toggleMute = () => setMuted((m) => !m);
+
+  // The next reel's clip is loaded too, so the arrows switch instantly.
+  const clips = onScreen && total > 1 ? [reel, reels[(index + 1) % total]] : [reel];
 
   const counter = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
   const arrowCls =
@@ -275,10 +335,43 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
             </button>
 
             <div
+              ref={frameRef}
               className={`relative w-full overflow-hidden border border-white/10 bg-card shadow-[0_40px_90px_rgba(0,0,0,0.8),0_0_60px_rgba(225,29,72,0.15)] ${
                 landscape ? "max-w-[720px] aspect-video rounded-[22px]" : "max-w-[340px] aspect-[9/16] rounded-[28px]"
               }`}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                key={`cover-${reel.slug}`}
+                src={coverSrc(reel)}
+                alt=""
+                loading={near ? "eager" : "lazy"}
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              />
+              {clips.map((r) => (
+                <video
+                  key={`clip-${r.slug}`}
+                  ref={(el) => {
+                    if (!el) return;
+                    const all = clipsRef.current;
+                    all.set(r.slug, el);
+                    return () => {
+                      all.delete(r.slug);
+                      release(el);
+                    };
+                  }}
+                  src={previewSrc(r)}
+                  muted
+                  loop
+                  playsInline
+                  disablePictureInPicture
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  preload={near ? (r.clip ? "auto" : "metadata") : "none"}
+                  className={`absolute inset-0 w-full h-full object-cover pointer-events-none ${r === reel ? "" : "invisible"}`}
+                />
+              ))}
               {inDrivePlayer ? (
                 playing && (
                   <iframe
@@ -288,16 +381,23 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                     allow="autoplay; fullscreen"
                     allowFullScreen
                     onLoad={() => setStarted(true)}
-                    className="absolute inset-0 w-full h-full"
+                    className={`absolute inset-0 w-full h-full ${started ? "" : "opacity-0"}`}
                   />
                 )
-              ) : (
+              ) : loadFull && (
                 <video
-                  ref={videoRef}
+                  ref={(el) => {
+                    if (!el) return;
+                    videoRef.current = el;
+                    return () => {
+                      videoRef.current = null;
+                      release(el);
+                    };
+                  }}
                   key={reel.slug}
                   src={reel.video ?? `/api/reel/${reel.driveId}`}
                   playsInline
-                  preload={near ? (reel.video ? "auto" : "metadata") : "none"}
+                  preload="metadata"
                   muted={muted}
                   onError={() => fallBackToDrive(reel)}
                   onLoadedMetadata={(e) => {
@@ -306,6 +406,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                   }}
                   onEnded={() => {
                     setPlaying(false);
+                    setStarted(false);
                     setProgress(0);
                   }}
                   onPause={() => setPlaying(false)}
@@ -316,33 +417,18 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                     if (v.duration) setProgress(v.currentTime / v.duration);
                   }}
                   onClick={togglePlay}
-                  className="absolute inset-0 w-full h-full object-cover cursor-pointer bg-black"
+                  className={`absolute inset-0 w-full h-full object-cover cursor-pointer ${started ? "bg-black" : "opacity-0"}`}
                 />
               )}
-              {!started && (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={reel.poster}
-                  alt=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                />
-              )}
-              {playing && !started && (
-                <span role="status" className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-                  <span className="px-4 py-2 rounded-full bg-black/70 text-white text-xs font-bold tracking-wide">Loading video…</span>
-                </span>
-              )}
-
               {!playing && (
                 <button
                   onClick={togglePlay}
                   aria-label={`Play ${reel.title}`}
-                  className="absolute inset-0 z-10 flex items-center justify-center bg-gradient-to-t from-black/80 via-black/10 to-transparent group"
+                  className="absolute inset-0 z-10 flex items-end justify-center pb-24 group"
                 >
-                  <span className="w-20 h-20 rounded-full bg-black/55 border border-white/35 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-accent group-hover:border-accent group-hover:scale-105 transition-all duration-300 shadow-[0_0_40px_rgba(225,29,72,0.35)]">
-                    <FiPlay className="w-8 h-8 ml-1" fill="currentColor" />
+                  <span className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-black/55 border border-white/35 backdrop-blur-md text-white text-sm font-bold group-hover:bg-accent group-hover:border-accent transition-colors duration-300">
+                    <FiPlay className="w-4 h-4" fill="currentColor" />
+                    {started ? "Resume" : "Play with sound"}
                   </span>
                 </button>
               )}
@@ -370,7 +456,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                     >
                       {playing ? <FiPause className="w-4 h-4" /> : <FiPlay className="w-4 h-4 ml-0.5" />}
                     </button>
-                    {!inDrivePlayer && (
+                    {!inDrivePlayer && started && (
                     <button
                       onClick={toggleMute}
                       aria-label={muted ? "Unmute" : "Mute"}
