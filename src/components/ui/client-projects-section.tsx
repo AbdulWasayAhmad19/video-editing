@@ -207,7 +207,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
         setNear(true);
         nearIo.disconnect();
       },
-      { rootMargin: "200% 0px" },
+      { rootMargin: "400% 0px" },
     );
     nearIo.observe(el);
     return () => {
@@ -424,7 +424,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                 <button
                   onClick={togglePlay}
                   aria-label={`Play ${reel.title}`}
-                  className="absolute inset-0 z-10 flex items-end justify-center pb-24 group"
+                  className={`absolute inset-0 z-10 flex items-end justify-center group ${landscape ? "pb-16" : "pb-24"}`}
                 >
                   <span className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-black/55 border border-white/35 backdrop-blur-md text-white text-sm font-bold group-hover:bg-accent group-hover:border-accent transition-colors duration-300">
                     <FiPlay className="w-4 h-4" fill="currentColor" />
