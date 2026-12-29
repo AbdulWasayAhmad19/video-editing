@@ -84,7 +84,12 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [driveReady, setDriveReady] = useState(false);
+  // True once the current reel has shown its first frame. Until then its cover stays on top.
+  const [started, setStarted] = useState(false);
+  // True once this block is close to the screen, so its video is ready before it is reached.
+  const [near, setNear] = useState(false);
+  // Drive reels the browser couldn't play itself. These use Google's player instead.
+  const [failedSlugs, setFailedSlugs] = useState<string[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const blockRef = useRef<HTMLDivElement>(null);
   const inViewRef = useRef(false);
@@ -95,6 +100,11 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
   const [wideSlugs, setWideSlugs] = useState<string[]>([]);
   const isWide = (r: Reel) => r.orientation === "landscape" || wideSlugs.includes(r.slug);
   const landscape = isWide(reel);
+  const inDrivePlayer = failedSlugs.includes(reel.slug);
+
+  const fallBackToDrive = (r: Reel) => {
+    if (r.driveId) setFailedSlugs((slugs) => (slugs.includes(r.slug) ? slugs : [...slugs, r.slug]));
+  };
 
   const noteShape = (r: Reel, img: HTMLImageElement) => {
     if (r.orientation || !r.driveId || img.naturalWidth <= img.naturalHeight) return;
@@ -106,7 +116,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
       if (total < 2) return;
       setIndex((i + total) % total);
       setPlaying(false);
-      setDriveReady(false);
+      setStarted(false);
       setProgress(0);
     },
     [total],
@@ -131,7 +141,19 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
       threshold: [0, 0.5, 1],
     });
     io.observe(el);
-    return () => io.disconnect();
+    const nearIo = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        nearIo.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    nearIo.observe(el);
+    return () => {
+      io.disconnect();
+      nearIo.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -150,37 +172,38 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
   useEffect(() => {
     const onOtherPlay = (e: Event) => {
       if ((e as CustomEvent<string>).detail === playerId) return;
-      videoRef.current?.pause();
-      // Drive players can't be paused from outside, so close them instead.
       setPlaying(false);
-      setDriveReady(false);
+      if (videoRef.current) videoRef.current.pause();
+      // Google's player can't be paused from outside, so it is closed instead.
+      else setStarted(false);
     };
     window.addEventListener(PLAY_EVENT, onOtherPlay);
     return () => window.removeEventListener(PLAY_EVENT, onOtherPlay);
   }, [playerId]);
 
   const togglePlay = async () => {
-    if (reel.driveId) {
+    if (inDrivePlayer) {
       window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: playerId }));
       setPlaying(true);
       return;
     }
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) {
-      window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: playerId }));
-      try {
-        await v.play();
-      } catch {
-        // If the browser blocks playback with sound, fall back to muted playback.
-        v.muted = true;
-        setMuted(true);
-        await v.play();
-      }
-      setPlaying(true);
-    } else {
+    if (!v.paused) {
       v.pause();
-      setPlaying(false);
+      return;
+    }
+    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: playerId }));
+    setPlaying(true);
+    try {
+      await v.play();
+    } catch (error) {
+      // Only a blocked autoplay is worth retrying. Files that can't play are handled by onError,
+      // and moving to another reel cancels the play on purpose.
+      if (!(error instanceof DOMException) || error.name !== "NotAllowedError") return;
+      v.muted = true;
+      setMuted(true);
+      await v.play().catch(() => setPlaying(false));
     }
   };
 
@@ -256,56 +279,60 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                 landscape ? "max-w-[720px] aspect-video rounded-[22px]" : "max-w-[340px] aspect-[9/16] rounded-[28px]"
               }`}
             >
-              {reel.driveId ? (
-                <>
-                  {/* The poster stays visible until the Drive player has loaded. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={reel.poster}
-                    alt=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 w-full h-full object-cover"
+              {inDrivePlayer ? (
+                playing && (
+                  <iframe
+                    key={reel.slug}
+                    src={`https://drive.google.com/file/d/${reel.driveId}/preview?autoplay=1`}
+                    title={reel.title}
+                    allow="autoplay; fullscreen"
+                    allowFullScreen
+                    onLoad={() => setStarted(true)}
+                    className="absolute inset-0 w-full h-full"
                   />
-                  {playing && (
-                    <iframe
-                      key={reel.slug}
-                      src={`https://drive.google.com/file/d/${reel.driveId}/preview?autoplay=1`}
-                      title={reel.title}
-                      allow="autoplay; fullscreen"
-                      allowFullScreen
-                      onLoad={() => setDriveReady(true)}
-                      className={`absolute inset-0 w-full h-full ${driveReady ? "" : "opacity-0"}`}
-                    />
-                  )}
-                  {playing && !driveReady && (
-                    <span role="status" className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-                      <span className="px-4 py-2 rounded-full bg-black/70 text-white text-xs font-bold tracking-wide">Loading video…</span>
-                    </span>
-                  )}
-                </>
+                )
               ) : (
-              <video
-                ref={videoRef}
-                key={reel.slug}
-                src={reel.video}
-                poster={reel.poster}
-                playsInline
-                preload="metadata"
-                muted={muted}
-                onEnded={() => {
-                  setPlaying(false);
-                  setProgress(0);
-                }}
-                onPause={() => setPlaying(false)}
-                onPlay={() => setPlaying(true)}
-                onTimeUpdate={(e) => {
-                  const v = e.currentTarget;
-                  if (v.duration) setProgress(v.currentTime / v.duration);
-                }}
-                onClick={togglePlay}
-                className="absolute inset-0 w-full h-full object-cover cursor-pointer bg-black"
-              />
+                <video
+                  ref={videoRef}
+                  key={reel.slug}
+                  src={reel.video ?? `/api/reel/${reel.driveId}`}
+                  playsInline
+                  preload={near ? (reel.video ? "auto" : "metadata") : "none"}
+                  muted={muted}
+                  onError={() => fallBackToDrive(reel)}
+                  onLoadedMetadata={(e) => {
+                    // Sound but no picture: the browser can't show this kind of video.
+                    if (!e.currentTarget.videoWidth) fallBackToDrive(reel);
+                  }}
+                  onEnded={() => {
+                    setPlaying(false);
+                    setProgress(0);
+                  }}
+                  onPause={() => setPlaying(false)}
+                  onPlay={() => setPlaying(true)}
+                  onPlaying={() => setStarted(true)}
+                  onTimeUpdate={(e) => {
+                    const v = e.currentTarget;
+                    if (v.duration) setProgress(v.currentTime / v.duration);
+                  }}
+                  onClick={togglePlay}
+                  className="absolute inset-0 w-full h-full object-cover cursor-pointer bg-black"
+                />
+              )}
+              {!started && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={reel.poster}
+                  alt=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                />
+              )}
+              {playing && !started && (
+                <span role="status" className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+                  <span className="px-4 py-2 rounded-full bg-black/70 text-white text-xs font-bold tracking-wide">Loading video…</span>
+                </span>
               )}
 
               {!playing && (
@@ -320,7 +347,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                 </button>
               )}
 
-              {!(reel.driveId && playing) && (
+              {!(inDrivePlayer && playing) && (
               <>
               <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
                 {reel.duration && <span className="px-2.5 py-1 rounded-md bg-black/60 text-white text-[11px] font-bold">{reel.duration}</span>}
@@ -328,7 +355,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
               </div>
 
               <div className="absolute bottom-0 inset-x-0 z-20 p-4 flex flex-col gap-3 bg-gradient-to-t from-black/85 to-transparent">
-                {!reel.driveId && (
+                {!inDrivePlayer && (
                   <div className="h-1 w-full rounded-full bg-white/20 overflow-hidden">
                     <div className="h-full bg-accent transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
                   </div>
@@ -343,7 +370,7 @@ const ReelSectionBlock = ({ section }: { section: ReelSection }) => {
                     >
                       {playing ? <FiPause className="w-4 h-4" /> : <FiPlay className="w-4 h-4 ml-0.5" />}
                     </button>
-                    {!reel.driveId && (
+                    {!inDrivePlayer && (
                     <button
                       onClick={toggleMute}
                       aria-label={muted ? "Unmute" : "Mute"}
